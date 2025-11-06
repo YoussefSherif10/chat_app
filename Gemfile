@@ -58,3 +58,9 @@ end
 # Active Model Serializers for rendering JSON using serializer classes
 # See: https://github.com/rails-api/active_model_serializers
 gem "active_model_serializers", "~> 0.10.14"
+
+# Redis client for counters and caching
+gem "redis", "~> 5.0"
+
+# Elasticsearch client for indexing and searching messages
+gem "elasticsearch", "~> 8.0"

@@ -1,0 +1,104 @@
+version: "3.9"
+
+services:
+  app:
+    build: .
+    image: chat_app:latest
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      elasticsearch:
+        condition: service_healthy
+    environment:
+      # Rails
+      RAILS_ENV: development
+      DB_HOST: mysql
+      REDIS_URL: redis://redis:6379/0
+      ELASTICSEARCH_URL: http://elasticsearch:9200
+      # Set a low default for threads if not provided
+      RAILS_MAX_THREADS: 5
+    ports:
+      - "3000:80"
+    volumes:
+      - .:/rails
+    # Ensure the database is prepared by the entrypoint; start the server
+    command: ["./bin/thrust", "./bin/rails", "server"]
+
+  worker:
+    image: chat_app:latest
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      RAILS_ENV: development
+      DB_HOST: mysql
+      REDIS_URL: redis://redis:6379/0
+      ELASTICSEARCH_URL: http://elasticsearch:9200
+    volumes:
+      - .:/rails
+    command: ["./bin/rails", "solid_queue:start"]
+
+  scheduler:
+    image: chat_app:latest
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      RAILS_ENV: development
+      DB_HOST: mysql
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - .:/rails
+    command: ["/bin/sh", "-lc", "while true; do ./bin/rails runner 'ReconcileCountersJob.perform_now'; sleep 1800; done"]
+
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      MYSQL_DATABASE: chat_development
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.3
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    ports:
+      - "9200:9200"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9200 >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+
+volumes:
+  mysql-data:
+  redis-data:
+  es-data:
