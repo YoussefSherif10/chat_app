@@ -9,9 +9,8 @@ class ChatsController < ApplicationController
     render json: chats, each_serializer: ChatSerializer
   end
 
-  # GET /applications/:token/chats/:chat_number
   def show
-    chat = @application.chats.find_by!(number: params[:chat_number])
+    chat = @application.chats.find_by!(number: params[:number])
     render json: chat, serializer: ChatSerializer
   end
 

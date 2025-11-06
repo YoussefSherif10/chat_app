@@ -1,6 +1,6 @@
 Rails.application.routes.draw do
   resources :applications, param: :token do
-    resources :chats, param: :chat_number do
+    resources :chats, param: :number do
       resources :messages, param: :number do
         collection do
           get :search

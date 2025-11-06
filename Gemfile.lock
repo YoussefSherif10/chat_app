@@ -105,6 +105,14 @@ GEM
     dotenv (3.1.8)
     drb (2.2.3)
     ed25519 (1.4.0)
+    elastic-transport (8.4.1)
+      faraday (< 3)
+      multi_json
+    elasticsearch (8.19.2)
+      elastic-transport (~> 8.3)
+      elasticsearch-api (= 8.19.2)
+    elasticsearch-api (8.19.2)
+      multi_json
     erb (5.1.3)
     erubi (1.13.1)
     et-orbi (1.4.0)
@@ -114,6 +122,12 @@ GEM
     factory_bot_rails (6.5.1)
       factory_bot (~> 6.5)
       railties (>= 6.1.0)
+    faraday (2.14.0)
+      faraday-net_http (>= 2.0, < 3.5)
+      json
+      logger
+    faraday-net_http (3.4.1)
+      net-http (>= 0.5.0)
     ffi (1.17.2-aarch64-linux-gnu)
     ffi (1.17.2-aarch64-linux-musl)
     ffi (1.17.2-arm-linux-gnu)
@@ -167,8 +181,11 @@ GEM
     mini_mime (1.1.5)
     minitest (5.26.0)
     msgpack (1.8.0)
+    multi_json (1.17.0)
     mysql2 (0.5.7)
       bigdecimal
+    net-http (0.7.0)
+      uri
     net-imap (0.5.12)
       date
       net-protocol
@@ -258,6 +275,10 @@ GEM
       erb
       psych (>= 4.0.0)
       tsort
+    redis (5.4.1)
+      redis-client (>= 0.22.0)
+    redis-client (0.26.1)
+      connection_pool
     regexp_parser (2.11.3)
     reline (0.6.2)
       io-console (~> 0.5)
@@ -372,12 +393,14 @@ DEPENDENCIES
   brakeman
   bundler-audit
   debug
+  elasticsearch (~> 8.0)
   factory_bot_rails (~> 6.4)
   image_processing (~> 1.2)
   kamal
   mysql2 (~> 0.5)
   puma (>= 5.0)
   rails (~> 8.1.1)
+  redis (~> 5.0)
   rspec-rails (~> 7.0)
   rubocop-rails-omakase
   solid_cable
