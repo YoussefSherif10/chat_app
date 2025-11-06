@@ -20,6 +20,7 @@ module Chat
     config.generators do |g|
       g.test_framework :rspec
       g.system_tests nil
+      g.fixture_replacement :factory_bot, dir: "spec/factories"
     end
 
     # Configuration for the application, engines, and railties goes here.

@@ -41,6 +41,8 @@ group :development, :test do
 
   # Testing framework
   gem "rspec-rails", "~> 7.0"
+  # Factories for tests
+  gem "factory_bot_rails", "~> 6.4"
 
   # Audits gems for known security defects (use config/bundler-audit.yml to ignore issues)
   gem "bundler-audit", require: false
