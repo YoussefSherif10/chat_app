@@ -53,3 +53,8 @@ group :development, :test do
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
 end
+
+# JSON serialization
+# Active Model Serializers for rendering JSON using serializer classes
+# See: https://github.com/rails-api/active_model_serializers
+gem "active_model_serializers", "~> 0.10.14"
