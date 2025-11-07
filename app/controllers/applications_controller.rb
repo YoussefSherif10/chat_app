@@ -1,37 +1,35 @@
+# frozen_string_literal: true
+
 class ApplicationsController < ApplicationController
-  # GET /applications
+  before_action :load_application, only: %i[show update]
   def index
-    apps = Application.order(:created_at)
-    render json: apps, each_serializer: ApplicationSerializer
+    render_with_pagination Application
   end
 
-  # GET /applications/:token
   def show
-    app = Application.find_by!(token: params[:token])
-    render json: app, serializer: ApplicationSerializer
+    render json: application
   end
 
-  # POST /applications
   def create
-    app = Application.new(application_params)
-    if app.save
-      render json: app, serializer: ApplicationSerializer, status: :created
-    else
-      render json: { errors: app.errors.full_messages }, status: :unprocessable_entity
-    end
+    app = Application.new application_params
+    return render json: app, status: :created if app.save
+
+    render json: { errors: app.errors.full_messages }, status: :unprocessable_entity
   end
 
-  # PATCH/PUT /applications/:token
   def update
-    app = Application.find_by!(token: params[:token])
-    if app.update(application_params)
-      render json: app, serializer: ApplicationSerializer
-    else
-      render json: { errors: app.errors.full_messages }, status: :unprocessable_entity
-    end
+    return render json: application if application.update(application_params)
+
+    render json: { errors: application.errors.full_messages }, status: :unprocessable_entity
   end
 
   private
+
+  attr_reader :application
+
+  def load_application
+    @application = Application.find_by! token: params[:token]
+  end
 
   def application_params
     params.require(:application).permit(:name)

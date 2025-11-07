@@ -64,3 +64,9 @@ gem "redis", "~> 5.0"
 
 # Elasticsearch client for indexing and searching messages
 gem "elasticsearch", "~> 8.0"
+
+# Business logic organizer (Interactor pattern)
+gem "interactor"
+
+# Pagination library for Ruby on Rails
+gem "kaminari"
