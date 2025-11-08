@@ -2,8 +2,9 @@
 
 class ApplicationsController < ApplicationController
   before_action :load_application, only: %i[show update]
+
   def index
-    render_with_pagination Application
+    render_with_pagination Application.all
   end
 
   def show

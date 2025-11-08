@@ -3,30 +3,29 @@
 class ChatsController < ApplicationController
   before_action :set_application
 
-  # GET /applications/:token/chats
   def index
-    chats = @application.chats.order(:number)
-    render json: chats, each_serializer: ChatSerializer
+    render_with_pagination application.chats.order(:number)
   end
 
   def show
-    chat = @application.chats.find_by!(number: params[:number])
-    render json: chat, serializer: ChatSerializer
+    chat = application.chats.find_by! number: params[:number]
+    render json: chat
   end
 
-  # POST /applications/:token/chats
   def create
-    number = Sequencer.next_chat_number(@application.token)
-
-    # Enqueue persistence job; actual DB write will be handled asynchronously
-    PersistChatJob.perform_later(@application.token, number)
-
+    create_chat
     render json: { number: number }, status: :accepted
   end
 
   private
 
+  attr_reader :application
+
   def set_application
-    @application = Application.find_by!(token: params[:application_token] || params[:token])
+    @application = Application.find_by! token: params[:application_token]
+  end
+
+  def create_chat
+    ChatCreator.call application: application
   end
 end

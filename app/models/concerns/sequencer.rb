@@ -3,12 +3,6 @@
 module Sequencer
   module_function
 
-  # Returns the next chat number for the given application token
-  def next_chat_number(app_token)
-    key = "seq:app:#{app_token}:chats"
-    redis.incr(key)
-  end
-
   # Returns the next message number for the given application token and chat number
   def next_message_number(app_token, chat_number)
     key = "seq:app:#{app_token}:chat:#{chat_number}:messages"

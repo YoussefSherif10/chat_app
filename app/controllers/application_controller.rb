@@ -11,8 +11,8 @@ class ApplicationController < ActionController::API
 
   private
 
-  def render_with_pagination(entity)
-    collection = entity.page(params[:page]).per(params[:per_page])
+  def render_with_pagination(relation)
+    collection = relation.page(params[:page]).per(params[:per_page])
     render json: collection, adapter: :json, meta: pagination_meta(collection)
   end
 
