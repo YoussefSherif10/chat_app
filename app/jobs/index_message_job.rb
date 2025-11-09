@@ -3,7 +3,7 @@
 class IndexMessageJob < ApplicationJob
   queue_as :low_priority
 
-  retry_on Elasticsearch::Transport::Transport::Errors::ServiceUnavailable, wait: 30.seconds, attempts: 5
+  retry_on StandardError, wait: 30.seconds, attempts: 5
   discard_on ActiveRecord::RecordNotFound
 
   def perform(message_id)

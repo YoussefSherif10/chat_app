@@ -11,7 +11,7 @@ class PersistChatJob < ApplicationJob
   # Discard if application was deleted
   discard_on ActiveRecord::RecordNotFound
 
-  def perform(application_token, number)
+  def perform(application_id, number)
     application = Application.find application_id
     chat = application.chats.find_by number: number
     return if chat.present?
