@@ -40,22 +40,8 @@ services:
       ELASTICSEARCH_URL: http://elasticsearch:9200
     volumes:
       - .:/rails
-    command: ["./bin/rails", "solid_queue:start"]
+    command: ["bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"]
 
-  scheduler:
-    image: chat_app:latest
-    depends_on:
-      mysql:
-        condition: service_healthy
-      redis:
-        condition: service_started
-    environment:
-      RAILS_ENV: development
-      DB_HOST: mysql
-      REDIS_URL: redis://redis:6379/0
-    volumes:
-      - .:/rails
-    command: ["/bin/sh", "-lc", "while true; do ./bin/rails runner 'ReconcileCountersJob.perform_now'; sleep 1800; done"]
 
   mysql:
     image: mysql:8.0

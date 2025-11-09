@@ -7,7 +7,7 @@ class ReconcileCountersJob < ApplicationJob
   def perform
     # Single-instance lock using Redis to avoid duplicate work across servers
     lock_key = "locks:reconcile_counters"
-    locked = Redis.current.set(lock_key, "1", nx: true, ex: 55.minutes.to_i)
+    locked = REDIS.set(lock_key, "1", nx: true, ex: 55.minutes.to_i)
     return unless locked
 
     Application.find_each do |app|

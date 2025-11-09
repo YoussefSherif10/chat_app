@@ -1,0 +1,6 @@
+# Sidekiq-Cron schedule
+# Default: run every 30 minutes to ensure counters don't lag more than an hour.
+# Adjust the cron expression if you prefer a different cadence.
+reconcile_counters:
+  cron: "*/30 * * * *"
+  class: "ReconcileCountersJob"
