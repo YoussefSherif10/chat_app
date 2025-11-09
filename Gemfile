@@ -64,7 +64,7 @@ gem "active_model_serializers", "~> 0.10.14"
 gem "redis", "~> 5.0"
 
 # Elasticsearch client for indexing and searching messages
-gem "elasticsearch", "~> 8.0"
+gem "elasticsearch", "~> 9.2"
 
 # Business logic organizer (Interactor pattern)
 gem "interactor"
