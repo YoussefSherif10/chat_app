@@ -3,28 +3,47 @@
 class PersistMessageJob < ApplicationJob
   queue_as :default
 
-  retry_on ActiveRecord::RecordNotFound, wait: 2.seconds, attempts: 10
-  retry_on ActiveRecord::RecordNotUnique, wait: 1.second, attempts: 5
+  # Retry on transient database failures
+  retry_on ActiveRecord::ConnectionNotEstablished, wait: 5.seconds, attempts: 10
+  retry_on ActiveRecord::Deadlocked, wait: :exponentially_longer, attempts: 5
+  retry_on Mysql2::Error::ConnectionError, wait: 10.seconds, attempts: 8
 
-  def perform(application_token, chat_number, message_number, body)
-    application = Application.find_by!(token: application_token)
-    chat = application.chats.find_by!(number: chat_number)
+  # Discard if application or chat was deleted
+  discard_on ActiveRecord::RecordNotFound
 
-    message = chat.messages.find_by(number: message_number)
-    return if message.present?
+  def perform(application_id, chat_id, message_number, body)
+    application = Application.find application_id
+    chat = application.chats.find chat_id
 
-    message = chat.messages.create!(number: message_number, body: body)
+    message = chat.messages.find_or_create_by!(number: message_number) do |msg|
+      msg.body = body
+    end
 
-    # Opportunistically increment messages_count
-    Chat.where(id: chat.id).update_all("messages_count = messages_count + 1")
+    if message.previously_new_record?
+      Chat.where(id: chat.id).update_all("messages_count = messages_count + 1")
+      index_message_in_elasticsearch application, chat, message
+    end
 
-    # Index in Elasticsearch
+  rescue ActiveRecord::RecordNotUnique
+    # Race condition: another worker created this message
+    # The message exists, which is what we wanted
+    Rails.logger.info("Message #{message_number} for chat #{chat_id} already exists")
+  end
+
+  private
+
+  def index_message_in_elasticsearch(application, chat, message)
     MessageSearch.index!(
-      application_token: application_token,
-      chat_number: chat_number,
-      number: message_number,
-      body: body,
+      application_token: application.token,
+      chat_number: chat.number,
+      number: message.number,
+      body: message.body,
       created_at: message.created_at
     )
+
+  rescue StandardError => e
+    # Don't fail the entire job if Elasticsearch indexing fails
+    # A separate reindexing job can catch these later
+    IndexMessageJob.perform_later message.id
   end
 end

@@ -5,7 +5,7 @@ class ChatCreator::Sequencer
   delegate :application, to: :context
 
   def call
-    context.number = Redis.current.incr key
+    context.number = REDIS.incr key
   end
 
   private

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class ChatsController < ApplicationController
-  before_action :set_application
+  before_action :load_application
 
   def index
     render_with_pagination application.chats.order(:number)
@@ -13,7 +13,7 @@ class ChatsController < ApplicationController
   end
 
   def create
-    create_chat
+    number = create_chat.number
     render json: { number: number }, status: :accepted
   end
 
@@ -21,7 +21,7 @@ class ChatsController < ApplicationController
 
   attr_reader :application
 
-  def set_application
+  def load_application
     @application = Application.find_by! token: params[:application_token]
   end
 
