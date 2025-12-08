@@ -58,7 +58,7 @@ end
 # JSON serialization
 # Active Model Serializers for rendering JSON using serializer classes
 # See: https://github.com/rails-api/active_model_serializers
-gem "active_model_serializers", "~> 0.10.14"
+gem "active_model_serializers", "~> 0.10.16"
 
 # Redis client for counters and caching
 gem "redis", "~> 5.0"
